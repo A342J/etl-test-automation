@@ -1,0 +1,16 @@
+target_table,target_column,source,transformation_rule,test_ids
+dim_customer,customer_id,customers.customer_id,Direct; one row per customer (latest updated_at wins),TC-01;TC-03;TC-05
+dim_customer,first_name,customers.first_name,Trim leading and trailing spaces,TC-10
+dim_customer,last_name,customers.last_name,Trim leading and trailing spaces,TC-10
+dim_customer,full_name,customers.first_name + last_name,trim(first) + ' ' + trim(last),TC-10
+dim_customer,email,customers.email,Lower case,TC-11
+dim_customer,country_code,customers.country_code,Upper case,TC-12
+dim_customer,valid_from,customers.updated_at,Cast to timestamp; latest version only,TC-13
+fact_order,order_id,orders.order_id,Direct; every source order loaded once,TC-02;TC-04;TC-06
+fact_order,customer_id,orders.customer_id,Direct; must exist in dim_customer,TC-07
+fact_order,order_status,orders.status,Upper case then map to PAID/SHIPPED/DELIVERED/CANCELLED; else UNKNOWN,TC-08;TC-14
+fact_order,is_cancelled,orders.status,True when status is CANCELLED (any case),TC-15
+fact_order,item_count,order_items,Count of items per order,TC-16
+fact_order,gross_amount,order_items.quantity * unit_price,Sum per order; round 2,TC-17
+fact_order,net_amount,gross_amount and orders.discount_pct,gross * (1 - discount_pct/100); round 2,TC-17
+fact_order,net_amount_usd,net_amount and fx_rates.usd_rate,net * usd_rate; round 2,TC-18;TC-19
