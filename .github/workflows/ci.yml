@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  etl-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Test suite against the correct ETL (must pass)
+        run: pytest -v --junitxml=reports/clean.xml
+      - name: Test suite against the ETL with injected defects (must fail)
+        run: |
+          if ETL_DEFECTS=1 pytest -q --junitxml=reports/defects.xml; then
+            echo "The defects were not detected"; exit 1
+          else
+            echo "All injected defects were detected"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: reports/
