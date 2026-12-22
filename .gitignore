@@ -1,0 +1,6 @@
+warehouse/
+__pycache__/
+.pytest_cache/
+.venv/
+*.duckdb
+reports/
